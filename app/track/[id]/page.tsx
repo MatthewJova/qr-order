@@ -51,6 +51,16 @@ export default async function TrackPage({
       <div className="mx-auto max-w-md px-5 py-8">
         <p className="text-xs font-bold tracking-widest text-brand-600">VIRGIN CAKE &amp; BAKERY</p>
         <h1 className="mt-1 text-2xl font-extrabold text-ink-900">Status Pesanan</h1>
+        {o.payment_method === "pay_counter" && !["done", "cancelled"].includes(o.status) && (
+          <div className="mt-4 rounded-3xl border border-brand-600/30 bg-brand-500/10 p-4 text-sm font-bold text-ink-900">
+            ✅ Pesanan tercatat! Tunjukkan halaman ini ke <b>kasir</b> untuk membayar.
+          </div>
+        )}
+        {o.payment_method === "pay_now" && o.payment_status === "waiting_verification" && (
+          <div className="mt-4 rounded-3xl border border-line bg-mist-100 p-4 text-sm font-bold text-ink-900">
+            ⏳ Bukti bayar diterima, menunggu verifikasi kasir.
+          </div>
+        )}
         <div className="mt-4 rounded-3xl bg-white p-5 shadow-sm border border-line">
           <p className="text-sm text-ink-900">Meja: <b>{o.tables?.code ?? "-"}</b></p>
           <p className="mt-1 text-sm text-ink-900">Status: <b className="rounded-full bg-mist-100 px-2 py-0.5">{LABEL[o.status] ?? o.status}</b></p>
