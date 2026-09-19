@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createSupabaseServer, isSupabaseConfigured } from "@/lib/supabase";
+import { createSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 import { rupiah } from "@/lib/data";
 
 const LABEL: Record<string, string> = {
@@ -33,7 +33,14 @@ export default async function TrackPage({
     return <main className="p-10 text-center">Supabase belum disetting.</main>;
   }
 
-  const supabase = await createSupabaseServer();
+  // Order dibaca via service_role (server-side only, key tidak bocor ke client).
+  // Sengaja TIDAK dibuka via policy anon agar tidak bisa listing semua order via REST.
+  // UUID v4 tidak bisa ditebak, jadi aman untuk link track per pesanan.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return <main className="p-10 text-center">Pesanan tidak ditemukan.</main>;
+  }
+
+  const supabase = createSupabaseAdmin();
   const { data: order } = await supabase.from("orders").select("*, tables(code)").eq("id", id).single();
   const { data: items } = await supabase.from("order_items").select("*").eq("order_id", id);
   if (!order) return <main className="p-10 text-center">Pesanan tidak ditemukan.</main>;
