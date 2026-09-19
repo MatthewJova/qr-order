@@ -93,9 +93,22 @@ export async function updateOrderAction(id: string, patch: { status?: string; pa
   if (patch.payment_status && allowedPay.includes(patch.payment_status)) data.payment_status = patch.payment_status;
   if (Object.keys(data).length === 0) return { error: "Tidak ada perubahan valid." };
 
-  // Ambil status lama biar restore stok hanya sekali saat transisi → cancelled
-  const { data: prev } = await admin.from("orders").select("status").eq("id", id).single();
+  // Ambil status lama biar restore stok hanya sekali saat transisi → cancelled,
+  // plus metode & status bayar untuk aturan auto-paid di bawah.
+  const { data: prev } = await admin
+    .from("orders")
+    .select("status, payment_method, payment_status")
+    .eq("id", id)
+    .single();
   const prevStatus = (prev as { status?: string } | null)?.status;
+  const prevMethod = (prev as { payment_method?: string } | null)?.payment_method;
+  const prevPay = (prev as { payment_status?: string } | null)?.payment_status;
+
+  // Semi-otomatis: done + bayar-di-kasir yang masih unpaid => paid.
+  // Tidak berlaku untuk QRIS (tetap verifikasi manual) & yang sudah paid/rejected.
+  if (data.status === "done" && prevMethod === "pay_counter" && prevPay === "unpaid") {
+    data.payment_status = "paid";
+  }
 
   const { error } = await admin.from("orders").update(data).eq("id", id);
   if (error) return { error: error.message };
