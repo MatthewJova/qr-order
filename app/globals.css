@@ -1,1 +1,54 @@
 @import "tailwindcss";
+
+@theme {
+  /* Virgin Fresh — putih-hijau emerald */
+  --color-mist-50: #ffffff;
+  --color-mist-100: #f4faf6;
+  --color-mist-200: #e6f2ea;
+  --color-line: #dfece4;
+  --color-ink-900: #12261a;
+  --color-ink-500: #5b7263;
+  --color-brand-500: #1d9a52;
+  --color-brand-600: #15803d;
+  --color-brand-700: #166534;
+  --color-sun-400: #f5b301;
+
+  /* Token lama (cream/cocoa/berry/leaf/gold) sudah pensiun.
+     Jangan pakai lagi — pakai mist/line/ink/brand/sun. */
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-mist-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-body);
+}
+
+/* Tab kategori: scroll horizontal tanpa scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Aman dari gesture bar / notch HP */
+.safe-bottom {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+.print-card {
+  break-inside: avoid;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
